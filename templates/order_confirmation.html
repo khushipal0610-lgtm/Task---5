@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmation - PremiumStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5">
+        <i class="fas fa-check-circle text-success fa-5x mb-4"></i>
+        <h1 class="display-4">Thank You for Your Order!</h1>
+        <p class="lead">Your order has been placed successfully.</p>
+    </div>
+    
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Order Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <strong>Order Number:</strong> #{{ order.id }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Order Date:</strong> {{ order.created_at|date:"F d, Y" }}
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <strong>Shipping Address:</strong><br>
+                            {{ order.first_name }} {{ order.last_name }}<br>
+                            {{ order.address }}<br>
+                            {{ order.city }}, {{ order.state }} {{ order.zip_code }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Contact Info:</strong><br>
+                            Email: {{ order.email }}<br>
+                            Phone: {{ order.phone }}
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <h6>Order Status: <span class="badge bg-warning">{{ order.get_status_display }}</span></h6>
+                        <p class="mb-0">We'll send you a confirmation email shortly with tracking information.</p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <a href="{% url 'home' %}" class="btn btn-primary">
+                            <i class="fas fa-home me-2"></i>Return to Home
+                        </a>
+                        <a href="{% url 'product_list' %}" class="btn btn-outline-primary ms-2">
+                            <i class="fas fa-shopping-bag me-2"></i>Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}All Products - PremiumStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-lg-3 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Filter Products</h5>
+                </div>
+                <div class="card-body">
+                    <h6>Categories</h6>
+                    <ul class="list-unstyled">
+                        <li><a href="{% url 'product_list' %}" class="text-decoration-none">All Products</a></li>
+                        {% for category in categories %}
+                        <li><a href="{% url 'product_list' %}?category={{ category.slug }}" class="text-decoration-none">{{ category.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                    
+                    <hr>
+                    
+                    <h6>Sort By</h6>
+                    <select class="form-select" id="sort-select">
+                        <option value="-created_at">Newest</option>
+                        <option value="price">Price: Low to High</option>
+                        <option value="-price">Price: High to Low</option>
+                        <option value="name">Name A-Z</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Products Grid -->
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2 class="mb-0">All Products</h2>
+                <p class="text-muted mb-0">{{ products.count }} products found</p>
+            </div>
+            
+            {% if search_query %}
+            <div class="alert alert-info">
+                Search results for: "{{ search_query }}"
+            </div>
+            {% endif %}
+            
+            <div class="row g-4">
+                {% for product in products %}
+                <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:100 }}">
+                    <div class="product-card bg-white rounded-4 overflow-hidden shadow-sm h-100">
+                        <div class="position-relative overflow-hidden">
+                            {% if product.image %}
+                            <img data-src="{{ product.image.url }}" alt="{{ product.name }}" class="product-img w-100" style="height: 200px; object-fit: cover;">
+                            {% else %}
+                            <img data-src="https://via.placeholder.com/300x200" alt="No image" class="product-img w-100" style="height: 200px; object-fit: cover;">
+                            {% endif %}
+                            <div class="product-overlay position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center opacity-0">
+                                <button onclick="addToCart({{ product.id }})" class="btn btn-light rounded-pill mx-1 btn-sm">
+                                    <i class="fas fa-cart-plus"></i> Add
+                                </button>
+                                <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary rounded-pill mx-1 btn-sm">
+                                    <i class="fas fa-eye"></i> View
+                                </a>
+                            </div>
+                            {% if product.discount_percentage %}
+                            <span class="badge bg-danger position-absolute top-0 end-0 m-2">{{ product.discount_percentage }}% OFF</span>
+                            {% endif %}
+                        </div>
+                        <div class="p-3">
+                            <h6 class="mb-2">{{ product.name|truncatechars:50 }}</h6>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="h5 text-primary fw-bold mb-0">${{ product.price }}</span>
+                                {% if product.compare_price %}
+                                <small class="text-muted text-decoration-line-through">${{ product.compare_price }}</small>
+                                {% endif %}
+                            </div>
+                            <small class="text-muted">{{ product.category.name }}</small>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-box-open fa-4x text-muted mb-3"></i>
+                    <h4>No products found</h4>
+                    <p>Try adjusting your search or filter criteria</p>
+                    <a href="{% url 'product_list' %}" class="btn btn-primary">View All Products</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('sort-select')?.addEventListener('change', function() {
+    const url = new URL(window.location.href);
+    url.searchParams.set('sort', this.value);
+    window.location.href = url.toString();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}PremiumStore - Quality Products at Best Prices{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 80vh; display: flex; align-items: center;">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6" data-aos="fade-right">
+                <h1 class="display-3 fw-bold mb-4 animate__animated animate__fadeInUp">Welcome to PremiumStore</h1>
+                <p class="lead mb-4 animate__animated animate__fadeInUp animate__delay-1s">Discover amazing products at unbeatable prices. Shop the latest trends with fast shipping and secure payment.</p>
+                <div class="animate__animated animate__fadeInUp animate__delay-2s">
+                    <a href="{% url 'product_list' %}" class="btn btn-light btn-lg me-3">
+                        <i class="fas fa-shopping-bag me-2"></i>Shop Now
+                    </a>
+                    <a href="#featured" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-play me-2"></i>Explore
+                    </a>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center" data-aos="fade-left" data-aos-delay="200">
+                <img src="https://static.joonsite.com/media/JW_2207121556375790.jpg" alt="Shopping" class="img-fluid rounded-4 shadow-lg" style="animation: float 3s ease-in-out infinite;">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Section -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold" data-aos="fade-up">Shop by <span class="text-gradient" style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Categories</span></h2>
+        <div class="row g-4">
+            {% for category in categories %}
+            <div class="col-md-4 col-lg-2" data-aos="zoom-in" data-aos-delay="{{ forloop.counter0|add:100 }}">
+                <a href="{% url 'product_list' %}?category={{ category.slug }}" class="text-decoration-none">
+                    <div class="category-card text-center p-4 bg-white rounded-4 shadow-sm transition-all h-100">
+                        <div class="icon-wrapper mb-3">
+                            <i class="fas fa-tag fa-3x" style="color: #667eea;"></i>
+                        </div>
+                        <h5 class="mb-0">{{ category.name }}</h5>
+                    </div>
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Featured Products -->
+<section id="featured" class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold" data-aos="fade-up">Featured <span class="text-gradient">Products</span></h2>
+        <div class="row g-4">
+            {% for product in featured_products %}
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:100 }}">
+                <div class="product-card bg-white rounded-4 overflow-hidden shadow-sm transition-all h-100">
+                    <div class="position-relative overflow-hidden">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" 
+                                 alt="{{ product.name }}" 
+                                 class="product-img w-100"
+                                 style="height: 250px; object-fit: cover; transition: transform 0.3s;">
+                        {% else %}
+                            <img src="{% static 'images/no-image.png' %}" 
+                                 alt="No Image"
+                                 class="product-img w-100"
+                                 style="height: 250px; object-fit: cover;">
+                        {% endif %}
+                        <div class="product-overlay position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center opacity-0 transition-all">
+                            <button onclick="addToCart({{ product.id }})" class="btn btn-light rounded-pill mx-1">
+                                <i class="fas fa-cart-plus"></i> Add to Cart
+                            </button>
+                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary rounded-pill mx-1">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </div>
+                        {% if product.discount_percentage %}
+                        <span class="badge bg-danger position-absolute top-0 end-0 m-3">{{ product.discount_percentage }}% OFF</span>
+                        {% endif %}
+                    </div>
+                    <div class="p-3">
+                        <h5 class="mb-2">{{ product.name|truncatechars:40 }}</h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="h5 text-primary fw-bold">${{ product.price }}</span>
+                                {% if product.compare_price %}
+                                <small class="text-muted text-decoration-line-through ms-2">${{ product.compare_price }}</small>
+                                {% endif %}
+                            </div>
+                            <div class="rating text-warning">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- New Arrivals -->
+<section class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold" data-aos="fade-up">New <span class="text-gradient">Arrivals</span></h2>
+        <div class="row g-4">
+            {% for product in new_products %}
+            <div class="col-md-6 col-lg-3" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:100 }}">
+                <div class="product-card bg-white rounded-4 overflow-hidden shadow-sm transition-all h-100">
+                    <div class="position-relative overflow-hidden">
+                        {% if product.image %}
+                            <img src="{{ product.image.url }}" 
+                                 alt="{{ product.name }}" 
+                                 class="product-img w-100" 
+                                 style="height: 250px; object-fit: cover;">
+                        {% else %}
+                        <img src="{% static 'images/no-image.png' %}" 
+                             alt="No Image" 
+                             class="product-img w-100" 
+                             style="height: 250px; object-fit: cover;">
+                        {% endif %}
+                        <div class="product-overlay position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center opacity-0 transition-all">
+                            <button onclick="addToCart({{ product.id }})" class="btn btn-light rounded-pill mx-1">
+                                <i class="fas fa-cart-plus"></i> Add
+                            </button>
+                            <a href="{% url 'product_detail' product.slug %}" class="btn btn-primary rounded-pill mx-1">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h5 class="mb-2">{{ product.name|truncatechars:40 }}</h5>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h5 text-primary fw-bold">${{ product.price }}</span>
+                            <span class="text-muted"><i class="fas fa-shopping-bag"></i> {{ product.stock }} left</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="py-5">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3 text-center" data-aos="flip-left">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-truck fa-3x text-primary"></i>
+                </div>
+                <h5>Free Shipping</h5>
+                <p class="text-muted">On orders over $50</p>
+            </div>
+            <div class="col-md-3 text-center" data-aos="flip-left" data-aos-delay="100">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-undo-alt fa-3x text-primary"></i>
+                </div>
+                <h5>30 Day Returns</h5>
+                <p class="text-muted">Hassle-free returns</p>
+            </div>
+            <div class="col-md-3 text-center" data-aos="flip-left" data-aos-delay="200">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-lock fa-3x text-primary"></i>
+                </div>
+                <h5>Secure Payment</h5>
+                <p class="text-muted">100% secure transactions</p>
+            </div>
+            <div class="col-md-3 text-center" data-aos="flip-left" data-aos-delay="300">
+                <div class="feature-icon mb-3">
+                    <i class="fas fa-headset fa-3x text-primary"></i>
+                </div>
+                <h5>24/7 Support</h5>
+                <p class="text-muted">Dedicated customer care</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    .transition-all { transition: all 0.3s ease; }
+    .product-card:hover { transform: translateY(-10px); box-shadow: 0 20px 40px rgba(0,0,0,0.1) !important; }
+    .product-card:hover .product-img { transform: scale(1.1); }
+    .product-card:hover .product-overlay { opacity: 1; }
+    .category-card:hover { transform: translateY(-5px); box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important; }
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-20px); }
+    }
+    
+</style>
+
+<script>
+function addToCart(productId) {
+    const formData = new FormData();
+    formData.append('product_id', productId);
+    formData.append('quantity', 1);
+    
+    fetch('{% url "add_to_cart" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('cart-count').textContent = data.cart_count;
+            // Show success message
+            const toast = document.createElement('div');
+            toast.className = 'alert alert-success position-fixed bottom-0 end-0 m-3 animate__animated animate__fadeInUp';
+            toast.innerHTML = '<i class="fas fa-check-circle"></i> Product added to cart!';
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+    });
+}
+</script>
+{% endblock %}

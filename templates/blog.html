@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Blog - PremiumStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center mb-5" data-aos="fade-up">
+        <h1 class="display-4 mb-3">Our Blog</h1>
+        <p class="lead text-muted">Latest news, tips, and updates from PremiumStore</p>
+    </div>
+    
+    <div class="row g-4">
+        {% for post in posts %}
+        <div class="col-md-6 col-lg-4" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:100 }}">
+            <div class="card h-100 shadow-sm">
+                {% if post.image %}
+                <img data-src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}" style="height: 200px; object-fit: cover;">
+                {% else %}
+                <img data-src="https://via.placeholder.com/350x200" class="card-img-top" alt="Blog" style="height: 200px; object-fit: cover;">
+                {% endif %}
+                <div class="card-body">
+                    <h5 class="card-title">{{ post.title }}</h5>
+                    <p class="card-text text-muted">{{ post.excerpt|truncatechars:120 }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <small class="text-muted">
+                            <i class="fas fa-user me-1"></i>{{ post.author.username }}
+                            <i class="fas fa-calendar ms-2 me-1"></i>{{ post.created_at|date:"M d, Y" }}
+                        </small>
+                        <a href="{% url 'blog_detail' post.slug %}" class="btn btn-primary btn-sm">Read More</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-12 text-center py-5">
+            <i class="fas fa-blog fa-4x text-muted mb-3"></i>
+            <h4>No blog posts yet</h4>
+            <p>Check back soon for updates!</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

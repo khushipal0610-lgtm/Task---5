@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - PremiumStore{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'product_list' %}">Products</a></li>
+            <li class="breadcrumb-item active">{{ product.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-md-6 mb-4" data-aos="fade-right">
+            {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded-4 shadow-sm">
+            {% else %}
+            <img src="https://via.placeholder.com/600x400" alt="Product" class="img-fluid rounded-4 shadow-sm">
+            {% endif %}
+        </div>
+        
+        <div class="col-md-6" data-aos="fade-left">
+            <h1 class="mb-3">{{ product.name }}</h1>
+            <div class="mb-3">
+                <span class="text-warning">
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star"></i>
+                    <i class="fas fa-star-half-alt"></i>
+                </span>
+                <span class="text-muted">(4.5/5 - 120 reviews)</span>
+            </div>
+            
+            <div class="mb-4">
+                {% if product.compare_price %}
+                <span class="h1 text-primary fw-bold">${{ product.price }}</span>
+                <span class="h4 text-muted text-decoration-line-through ms-2">${{ product.compare_price }}</span>
+                <span class="badge bg-danger ms-2">{{ product.discount_percentage }}% OFF</span>
+                {% else %}
+                <span class="h1 text-primary fw-bold">${{ product.price }}</span>
+                {% endif %}
+            </div>
+            
+            <div class="mb-4">
+                <h5>Description</h5>
+                <p>{{ product.description|linebreaks }}</p>
+            </div>
+            
+            <div class="mb-4">
+                <h5>Availability:</h5>
+                {% if product.stock > 0 %}
+                <p class="text-success"><i class="fas fa-check-circle"></i> In Stock ({{ product.stock }} items left)</p>
+                {% else %}
+                <p class="text-danger"><i class="fas fa-times-circle"></i> Out of Stock</p>
+                {% endif %}
+            </div>
+            
+            {% if product.stock > 0 %}
+            <div class="mb-4">
+                <label for="quantity" class="form-label fw-bold">Quantity:</label>
+                <div class="d-flex align-items-center">
+                    <button class="btn btn-outline-secondary" onclick="decrementQuantity()">-</button>
+                    <input type="number" id="quantity" class="form-control text-center mx-2" style="width: 80px;" value="1" min="1" max="{{ product.stock }}">
+                    <button class="btn btn-outline-secondary" onclick="incrementQuantity()">+</button>
+                    <button onclick="addToCart({{ product.id }})" class="btn btn-primary ms-3 px-4">
+                        <i class="fas fa-cart-plus me-2"></i>Add to Cart
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="mt-4 pt-3 border-top">
+                <h6>Share this product:</h6>
+                <a href="#" class="btn btn-outline-primary btn-sm"><i class="fab fa-facebook"></i></a>
+                <a href="#" class="btn btn-outline-info btn-sm"><i class="fab fa-twitter"></i></a>
+                <a href="#" class="btn btn-outline-danger btn-sm"><i class="fab fa-pinterest"></i></a>
+            </div>
+        </div>
+    </div>
+    
+    {% if related_products %}
+    <div class="mt-5 pt-4">
+        <h3 class="text-center mb-4">Related Products</h3>
+        <div class="row g-4">
+            {% for related in related_products %}
+            <div class="col-md-6 col-lg-3">
+                <div class="product-card bg-white rounded-4 overflow-hidden shadow-sm h-100">
+                    <div class="position-relative overflow-hidden">
+                        <img data-src="{{ related.image.url }}" alt="{{ related.name }}" class="product-img w-100" style="height: 200px; object-fit: cover;">
+                        <div class="product-overlay position-absolute top-0 start-0 w-100 h-100 bg-dark bg-opacity-50 d-flex align-items-center justify-content-center opacity-0">
+                            <a href="{% url 'product_detail' related.slug %}" class="btn btn-primary rounded-pill btn-sm">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </div>
+                    </div>
+                    <div class="p-3">
+                        <h6 class="mb-2">{{ related.name|truncatechars:40 }}</h6>
+                        <span class="h6 text-primary fw-bold">${{ related.price }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function incrementQuantity() {
+    const input = document.getElementById('quantity');
+    const max = parseInt(input.getAttribute('max'));
+    let value = parseInt(input.value);
+    if (value < max) {
+        input.value = value + 1;
+    }
+}
+
+function decrementQuantity() {
+    const input = document.getElementById('quantity');
+    let value = parseInt(input.value);
+    if (value > 1) {
+        input.value = value - 1;
+    }
+}
+
+function addToCart(productId) {
+    const quantity = document.getElementById('quantity').value;
+    const formData = new FormData();
+    formData.append('product_id', productId);
+    formData.append('quantity', quantity);
+    
+    fetch('{% url "add_to_cart" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            document.getElementById('cart-count').textContent = data.cart_count;
+            showToast('Product added to cart!', 'success');
+        }
+    });
+}
+
+function showToast(message, type) {
+    const toast = document.createElement('div');
+    toast.className = `alert alert-${type} position-fixed bottom-0 end-0 m-3`;
+    toast.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+}
+</script>
+{% endblock %}
